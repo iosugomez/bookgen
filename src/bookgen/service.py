@@ -50,6 +50,7 @@ class GenerateOptions:
     ocr_language: str = "spa"
     dpi: int = 300
     cover: bool = True
+    cover_source: str = "generated"  # "generated" | "first_page"
     overwrite: bool = False
 
 
@@ -117,6 +118,22 @@ def _parse_cast(options: GenerateOptions) -> list[str]:
 
 def _write_package_config(package: Path, options: GenerateOptions) -> None:
     cast = _parse_cast(options)
+    use_first_page_cover = options.cover and options.cover_source == "first_page"
+    structure_overrides: dict = {
+        "mode": options.mode,
+        "cast": cast,
+        "act_label": "Acto",
+        "front_matter": "front.md",
+        "corrections_file": "corrections.tsv",
+    }
+    if use_first_page_cover:
+        structure_overrides["skip_pages"] = [1]
+    cover_overrides: dict = {
+        "enabled": bool(options.cover),
+        "template": "constructivist",
+    }
+    if use_first_page_cover:
+        cover_overrides["image"] = "pages/0001.png"
     ocr_overrides: dict = {
         "language": options.ocr_language or "spa",
         "psm": 4,
@@ -135,13 +152,7 @@ def _write_package_config(package: Path, options: GenerateOptions) -> None:
         package,
         {
             "ocr": ocr_overrides,
-            "structure": {
-                "mode": options.mode,
-                "cast": cast,
-                "act_label": "Acto",
-                "front_matter": "front.md",
-                "corrections_file": "corrections.tsv",
-            },
+            "structure": structure_overrides,
             "render": {
                 "toc": True,
                 "toc_depth": 2,
@@ -149,10 +160,7 @@ def _write_package_config(package: Path, options: GenerateOptions) -> None:
                 "title_page": False,
                 "css": "style.css",
             },
-            "cover": {
-                "enabled": bool(options.cover),
-                "template": "constructivist",
-            },
+            "cover": cover_overrides,
         },
     )
     if not (package / "corrections.tsv").exists():
@@ -173,6 +181,10 @@ def _write_package_config(package: Path, options: GenerateOptions) -> None:
 def generate_book(options: GenerateOptions, progress=None) -> GenerateResult:
     if not options.title.strip():
         raise BookgenError("El título es obligatorio.")
+    if options.cover and options.cover_source not in {"generated", "first_page"}:
+        raise BookgenError(
+            f"Origen de portada no soportado: {options.cover_source!r}"
+        )
     source = Path(options.source_path).expanduser()
     if options.source_type == "images":
         if not source.exists():

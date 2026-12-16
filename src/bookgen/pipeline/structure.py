@@ -335,8 +335,11 @@ def build_markdown(
     rules = StructureRules(cfg)
     ocr_dir = package / "ocr"
 
+    skip_pages = {int(page) for page in cfg.get("skip_pages", [])}
     parsed_pages: list[tuple[list[Para], list[tuple[str, str]]]] = []
     for index in range(1, len(manifest["pages"]) + 1):
+        if index in skip_pages:
+            continue
         path = ocr_dir / f"{index:04d}.txt"
         if not path.exists():
             raise BookgenError(

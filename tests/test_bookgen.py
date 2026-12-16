@@ -15,6 +15,7 @@ from PIL import Image  # noqa: E402
 from bookgen.adapters import import_images, import_pdf  # noqa: E402
 from bookgen.adapters.base import ImportOptions  # noqa: E402
 from bookgen.manifest import load_manifest, new_manifest, save_manifest  # noqa: E402
+from bookgen.pipeline import run_ocr  # noqa: E402
 from bookgen.pipeline.structure import build_markdown  # noqa: E402
 from bookgen.service import GenerateOptions, generate_book  # noqa: E402
 
@@ -194,6 +195,70 @@ class ServiceTest(unittest.TestCase):
             self.assertIn("# Libro de prueba", md)
             self.assertIn("**ANA**", md)
             self.assertIn("Hola mundo.", md)
+
+    def test_first_page_cover_uses_first_image_and_skips_it_in_text(self) -> None:
+        def fake_ocr(package: Path, config: dict, *, force: bool = False, progress=None) -> list[Path]:
+            del config, force, progress
+            ocr_dir = package / "ocr"
+            ocr_dir.mkdir(parents=True, exist_ok=True)
+            (ocr_dir / "0001.txt").write_text("TEXTO DE LA PORTADA\n", encoding="utf-8")
+            (ocr_dir / "0002.txt").write_text("ANA\n\nHola mundo.\n", encoding="utf-8")
+            return [ocr_dir / "0002.txt"]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            src = tmp_path / "src"
+            src.mkdir()
+            Image.new("RGB", (120, 160), "red").save(src / "01_portada.png")
+            Image.new("RGB", (120, 160), "white").save(src / "02_pagina.png")
+            out = tmp_path / "out"
+            options = GenerateOptions(
+                source_type="images",
+                source_path=src,
+                output_dir=out,
+                title="Con portada escaneada",
+                mode="play",
+                cast=["ANA"],
+                cover=True,
+                cover_source="first_page",
+                overwrite=True,
+            )
+            with mock.patch("bookgen.service.run_ocr", side_effect=fake_ocr), mock.patch(
+                "bookgen.service.cache_root", return_value=tmp_path / "cache"
+            ):
+                result = generate_book(options)
+            md = result.markdown_path.read_text(encoding="utf-8")
+            self.assertIn("Hola mundo.", md)
+            self.assertNotIn("TEXTO DE LA PORTADA", md)
+            config_text = (result.package_dir / "book.toml").read_text(encoding="utf-8")
+            self.assertIn('image = "pages/0001.png"', config_text)
+            self.assertIn("skip_pages = [1]", config_text)
+            self.assertEqual(result.warnings, [])
+
+
+class OcrTest(unittest.TestCase):
+    def test_run_ocr_skips_pages_marked_on_config(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            src = tmp_path / "src"
+            src.mkdir()
+            Image.new("RGB", (40, 60), "white").save(src / "01.png")
+            Image.new("RGB", (40, 60), "white").save(src / "02.png")
+            package = tmp_path / "pkg"
+            import_images(
+                src,
+                package,
+                ImportOptions(title="OCR", book_id="ocr-prueba"),
+            )
+            config = {"ocr": {}, "structure": {"skip_pages": [1]}}
+            with mock.patch(
+                "bookgen.pipeline.ocr.reconstruct_page", return_value="texto"
+            ) as mocked:
+                outputs = run_ocr(package, config)
+            self.assertEqual([p.name for p in outputs], ["0002.txt"])
+            self.assertFalse((package / "ocr" / "0001.txt").exists())
+            self.assertTrue((package / "ocr" / "0002.txt").exists())
+            self.assertEqual(mocked.call_count, 1)
 
 
 class ManifestTest(unittest.TestCase):

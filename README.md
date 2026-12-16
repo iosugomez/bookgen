@@ -193,6 +193,27 @@ configurar en `[cover]`:
 - `serif_font`, `sans_bold_font`, `sans_font`: rutas a fuentes TTF.
 - `image`: ruta a una portada propia dentro del paquete (tiene prioridad).
 
+### Portada incluida en el PDF o en las imágenes
+
+Si el PDF ya trae su propia portada en la primera página, en la interfaz elige
+**«Primera página del archivo (no va al texto)»**. En ese caso:
+
+- La primera página se usa como imagen de portada del EPUB.
+- Esa primera página se omite del OCR y del texto del libro.
+- Se configura como `image = "pages/0001.png"` en `[cover]` y `skip_pages = [1]`
+  en `[structure]`.
+
+Si quieres hacerlo a mano en `book.toml`:
+
+```toml
+[structure]
+skip_pages = [1]
+
+[cover]
+enabled = true
+image = "pages/0001.png"
+```
+
 ## Interfaz gráfica (Linux)
 
 ```bash
@@ -208,7 +229,8 @@ Requiere Tk (`python3-tk` en Debian/Ubuntu). La ventana permite:
 - Rellenar título, autor, subtítulo, idioma, modo (Teatro/Prosa), idioma de OCR y
   personajes para teatro.
 - Elegir la carpeta de salida (por defecto, la raíz del proyecto).
-- Activar o desactivar la portada generada y sobrescribir resultados existentes.
+- Elegir el tipo de portada (generada, primera página del archivo o sin portada)
+  y sobrescribir resultados existentes.
 - Pulsar **Generar EPUB** y ver el progreso en el registro.
 
 Los archivos generados (`<id>.epub` y `<id>.md`) se copian a la carpeta de salida

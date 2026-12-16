@@ -109,10 +109,15 @@ def run_ocr(
     manifest = load_manifest(package)
     pages = page_paths(package, manifest)
     cfg = config.get("ocr", {})
+    skip_pages = {
+        int(page) for page in config.get("structure", {}).get("skip_pages", [])
+    }
     ocr_dir = package / "ocr"
     ocr_dir.mkdir(parents=True, exist_ok=True)
     outputs: list[Path] = []
     for index, image in enumerate(pages, start=1):
+        if index in skip_pages:
+            continue
         if not image.exists():
             raise BookgenError(f"No existe la página {image}")
         target = ocr_dir / f"{index:04d}.txt"

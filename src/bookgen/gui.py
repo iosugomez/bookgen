@@ -12,6 +12,10 @@ from .errors import BookgenError
 from .service import GenerateOptions, project_root
 from .util import slugify
 
+COVER_GENERATED = "Generada automáticamente"
+COVER_FIRST_PAGE = "Primera página del archivo (no va al texto)"
+COVER_NONE = "Sin portada"
+
 
 class PlaceholderEntry(ttk.Entry):
     def __init__(self, master, placeholder: str = "", **kwargs):
@@ -68,7 +72,7 @@ class BookgenApp:
         self.language = tk.StringVar(value="es")
         self.ocr_language = tk.StringVar(value="spa")
         self.mode_label = tk.StringVar(value="Teatro")
-        self.cover_enabled = tk.BooleanVar(value=True)
+        self.cover_mode = tk.StringVar(value=COVER_GENERATED)
         self.overwrite = tk.BooleanVar(value=False)
         self.output_dir = tk.StringVar(value=str(project_root()))
         self.status = tk.StringVar(value="Listo.")
@@ -211,9 +215,14 @@ class BookgenApp:
 
         options = ttk.Frame(output_box)
         options.grid(row=1, column=0, columnspan=3, sticky="w", pady=(8, 0))
-        ttk.Checkbutton(
-            options, text="Generar portada", variable=self.cover_enabled
-        ).pack(side="left", padx=(0, 18))
+        ttk.Label(options, text="Portada:").pack(side="left")
+        ttk.Combobox(
+            options,
+            textvariable=self.cover_mode,
+            values=[COVER_GENERATED, COVER_FIRST_PAGE, COVER_NONE],
+            width=42,
+            state="readonly",
+        ).pack(side="left", padx=(6, 18))
         ttk.Checkbutton(
             options, text="Sobrescribir si existe", variable=self.overwrite
         ).pack(side="left")
@@ -355,6 +364,7 @@ class BookgenApp:
             if item.strip()
         ]
         mode = "play" if self.mode_label.get() == "Teatro" else "prose"
+        cover_mode = self.cover_mode.get()
         return GenerateOptions(
             source_type=self.source_type.get(),
             source_path=source_path,
@@ -368,7 +378,8 @@ class BookgenApp:
             split_vertical=bool(self.split_vertical.get()),
             ocr_language=self.ocr_language.get().strip() or "spa",
             dpi=dpi,
-            cover=bool(self.cover_enabled.get()),
+            cover=cover_mode != COVER_NONE,
+            cover_source="first_page" if cover_mode == COVER_FIRST_PAGE else "generated",
             overwrite=bool(self.overwrite.get()),
         )
 
