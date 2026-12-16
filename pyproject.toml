@@ -14,6 +14,7 @@ dependencies = [
 
 [project.scripts]
 bookgen = "bookgen.cli:main"
+bookgen-gui = "bookgen.gui:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -103,6 +103,13 @@ def _cmd_check(args: argparse.Namespace) -> int:
     return 0 if run_checks(package) else 1
 
 
+def _cmd_gui(args: argparse.Namespace) -> int:
+    del args
+    from .gui import main as gui_main
+
+    return gui_main()
+
+
 def _cmd_info(args: argparse.Namespace) -> int:
     package = Path(args.package)
     manifest = load_manifest(package, check_files=False)
@@ -197,6 +204,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_info = sub.add_parser("info", help="Mostrar los datos del manifiesto")
     p_info.add_argument("package")
     p_info.set_defaults(func=_cmd_info)
+
+    p_gui = sub.add_parser("gui", help="Abrir la interfaz gráfica")
+    p_gui.set_defaults(func=_cmd_gui)
     return parser
 
 

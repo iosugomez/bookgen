@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -15,6 +16,7 @@ from bookgen.adapters import import_images, import_pdf  # noqa: E402
 from bookgen.adapters.base import ImportOptions  # noqa: E402
 from bookgen.manifest import load_manifest, new_manifest, save_manifest  # noqa: E402
 from bookgen.pipeline.structure import build_markdown  # noqa: E402
+from bookgen.service import GenerateOptions, generate_book  # noqa: E402
 
 
 class ImagesAdapterTest(unittest.TestCase):
@@ -147,6 +149,51 @@ class StructureTest(unittest.TestCase):
             self.assertIn("# Prosa", text)
             self.assertIn("Primera línea continúa aquí.", text)
             self.assertIn("Otro párrafo.", text)
+
+
+@unittest.skipUnless(shutil.which("pandoc"), "pandoc no está instalado")
+class ServiceTest(unittest.TestCase):
+    def test_generate_book_from_images_with_mocked_ocr(self) -> None:
+        def fake_ocr(package: Path, config: dict, *, force: bool = False, progress=None) -> list[Path]:
+            del config, force
+            if progress:
+                progress("OCR simulado")
+            ocr_dir = package / "ocr"
+            ocr_dir.mkdir(parents=True, exist_ok=True)
+            target = ocr_dir / "0001.txt"
+            target.write_text("ANA\n\nHola mundo.\n", encoding="utf-8")
+            return [target]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            src = tmp_path / "src"
+            src.mkdir()
+            Image.new("RGB", (120, 160), "white").save(src / "pagina.png")
+            out = tmp_path / "out"
+            options = GenerateOptions(
+                source_type="images",
+                source_path=src,
+                output_dir=out,
+                title="Libro de prueba",
+                author="Autora",
+                subtitle="Subtítulo",
+                mode="play",
+                cast=["ANA"],
+                cover=False,
+                overwrite=True,
+            )
+            with mock.patch("bookgen.service.run_ocr", side_effect=fake_ocr), mock.patch(
+                "bookgen.service.cache_root", return_value=tmp_path / "cache"
+            ):
+                result = generate_book(options)
+            self.assertTrue(result.epub_path.exists())
+            self.assertEqual(result.epub_path.name, "libro-de-prueba.epub")
+            self.assertTrue(result.markdown_path.exists())
+            self.assertEqual(result.warnings, [])
+            md = result.markdown_path.read_text(encoding="utf-8")
+            self.assertIn("# Libro de prueba", md)
+            self.assertIn("**ANA**", md)
+            self.assertIn("Hola mundo.", md)
 
 
 class ManifestTest(unittest.TestCase):

@@ -99,7 +99,13 @@ def reconstruct_page(image: Path, cfg: dict) -> str:
     return "\n".join(output)
 
 
-def run_ocr(package: Path, config: dict, *, force: bool = False) -> list[Path]:
+def run_ocr(
+    package: Path,
+    config: dict,
+    *,
+    force: bool = False,
+    progress=None,
+) -> list[Path]:
     manifest = load_manifest(package)
     pages = page_paths(package, manifest)
     cfg = config.get("ocr", {})
@@ -111,7 +117,11 @@ def run_ocr(package: Path, config: dict, *, force: bool = False) -> list[Path]:
             raise BookgenError(f"No existe la página {image}")
         target = ocr_dir / f"{index:04d}.txt"
         if force or not target.exists() or target.stat().st_size == 0:
+            message = f"OCR página {index}/{len(pages)}..."
+            if progress:
+                progress(message)
+            else:
+                print(f"OCR {index}/{len(pages)} -> {target.name}", flush=True)
             target.write_text(reconstruct_page(image, cfg), encoding="utf-8")
-            print(f"OCR {index}/{len(pages)} -> {target.name}", flush=True)
         outputs.append(target)
     return outputs

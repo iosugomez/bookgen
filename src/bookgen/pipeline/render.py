@@ -31,10 +31,13 @@ def render_epub(
     *,
     markdown_path: Path | None = None,
     force: bool = False,
+    progress=None,
 ) -> Path:
     del force
     manifest = load_manifest(package, check_files=False)
     cfg = config.get("render", {})
+    if progress:
+        progress("Generando EPUB con Pandoc...")
     if markdown_path is None:
         markdown_path = package / "build" / f"{manifest['id']}.md"
     if not markdown_path.exists():
@@ -90,5 +93,8 @@ def render_epub(
         raise BookgenError("No se encontró Pandoc") from exc
     if proc.returncode != 0:
         raise BookgenError(f"Pandoc falló: {proc.stderr.strip()}")
-    print(f"EPUB: {out_path} ({out_path.stat().st_size} bytes)")
+    message = f"EPUB: {out_path} ({out_path.stat().st_size} bytes)"
+    print(message)
+    if progress:
+        progress(message)
     return out_path

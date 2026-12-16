@@ -193,6 +193,37 @@ configurar en `[cover]`:
 - `serif_font`, `sans_bold_font`, `sans_font`: rutas a fuentes TTF.
 - `image`: ruta a una portada propia dentro del paquete (tiene prioridad).
 
+## Interfaz gráfica (Linux)
+
+```bash
+bookgen-gui
+# o también
+bookgen gui
+```
+
+Requiere Tk (`python3-tk` en Debian/Ubuntu). La ventana permite:
+
+- Elegir entre **archivo PDF** o **directorio de imágenes** (con opción de dividir
+  hojas verticalmente).
+- Rellenar título, autor, subtítulo, idioma, modo (Teatro/Prosa), idioma de OCR y
+  personajes para teatro.
+- Elegir la carpeta de salida (por defecto, la raíz del proyecto).
+- Activar o desactivar la portada generada y sobrescribir resultados existentes.
+- Pulsar **Generar EPUB** y ver el progreso en el registro.
+
+Los archivos generados (`<id>.epub` y `<id>.md`) se copian a la carpeta de salida
+elegida. Las páginas normalizadas y la caché de OCR se guardan en
+`~/.cache/bookgen/` (configurable con `BOOKGEN_CACHE_DIR`).
+
+Si Tesseract no está en el `PATH`, la interfaz admite las variables de entorno:
+
+```bash
+BOOKGEN_TESSERACT=/ruta/a/tesseract \
+BOOKGEN_TESSDATA=/ruta/a/tessdata \
+BOOKGEN_TESSERACT_LIB=/ruta/a/librerias \
+bookgen-gui
+```
+
 ## Ejemplo incluido: *El baño*
 
 En `libros/el-bano/` está la configuración del libro de Maiakovski como caso

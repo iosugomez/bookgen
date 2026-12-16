@@ -324,9 +324,13 @@ def front_matter(package: Path, manifest: dict, cfg: dict) -> str:
     return "\n\n".join(parts).rstrip() + "\n\n"
 
 
-def build_markdown(package: Path, config: dict, *, force: bool = False) -> Path:
+def build_markdown(
+    package: Path, config: dict, *, force: bool = False, progress=None
+) -> Path:
     del force
     manifest = load_manifest(package, check_files=False)
+    if progress:
+        progress("Reconstruyendo Markdown...")
     cfg = config.get("structure", {})
     rules = StructureRules(cfg)
     ocr_dir = package / "ocr"
@@ -435,5 +439,11 @@ def build_markdown(package: Path, config: dict, *, force: bool = False) -> Path:
     out_path = package / "build" / f"{manifest['id']}.md"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(md, encoding="utf-8")
-    print(f"Markdown: {out_path} ({len(md)} caracteres, {act_index} actos, {len(all_notes)} notas)")
+    summary = (
+        f"Markdown: {out_path} ({len(md)} caracteres, "
+        f"{act_index} actos, {len(all_notes)} notas)"
+    )
+    print(summary)
+    if progress:
+        progress(summary)
     return out_path
