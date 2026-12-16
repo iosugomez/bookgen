@@ -1,0 +1,46 @@
+[ocr]
+tesseract = "tesseract"
+language = "spa"
+psm = 4
+
+[structure]
+mode = "play"
+cast = [
+  "POBIEDONÓSIKOV", "POLINA", "OPTIMISTENKO", "BELVEDONSKI",
+  "MOMENTÁLNIKOV", "PONT KICH", "UNDERWOOD", "NOCHKIN",
+  "VELOSIPIEDKIN", "MESALLIÁNSOVA", "CHUDAKOV", "FOSKIN",
+  "DVOIKIN", "TROIKIN", "IVÁN IVÁNOVICH", "MUJER FOSFORESCENTE",
+  "DIRECTOR DE ESCENA", "SOLICITANTES", "SOLICITANTE", "MECANÓGRAFA",
+  "TODOS", "UNA VOZ", "VOCES", "TELÓN",
+  "PRESIDENTE DEL COMITÉ DE VECINOS", "PRESIDENTE", "ACOMODADOR", "POLICÍA",
+]
+act_label = "Acto"
+act_names = ["primero", "segundo", "tercero", "cuarto", "quinto", "sexto"]
+act_pattern = '^ACTO\b.{0,10}$'
+header_patterns = [
+  '^MAYAKOVSK\w*(\s+[YV])?$',
+  '^[A-Z8]{1,3}\s*BA[NÑ]O$',
+  '^MAYAKOVSK\w*(\s+[YV])?\s*[A-Z8]{0,3}\s*BA[NÑ]O$',
+]
+signature_pattern = '^CHINCHE\b.*$'
+note_pattern = '^\((\d{1,3})\)\s*'
+note_hints = ["del T.", "N. del"]
+front_matter = "front.md"
+corrections_file = "corrections.tsv"
+
+[render]
+toc = true
+toc_depth = 2
+split_level = 2
+title_page = false
+css = "style.css"
+
+[cover]
+enabled = true
+template = "constructivist"
+subtitle_lines = [
+  "Drama en seis actos",
+  "con circo y fuegos artificiales",
+  "(1929-1930)",
+]
+footer = "Traducción del ruso"

@@ -1,0 +1,25 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+dist/
+
+# Datos de trabajo y resultados locales
+imagenes/
+paginas/
+ocr/
+jp2.zip
+page.html
+el-bano.md
+el-bano.epub
+estilo.css
+portada.jpg
+libros/*/pages/
+libros/*/ocr/
+libros/*/build/
+libros/*/cover.jpg
+*.epub
+
+# Scripts antiguos específicos de El baño
+scripts/
