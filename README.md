@@ -222,6 +222,13 @@ bookgen-gui
 bookgen gui
 ```
 
+Desde la raíz del proyecto hay dos lanzadores:
+
+```bash
+./launch-gui.sh                    # usa el entorno virtual del proyecto
+./launch-gui-local-tesseract.sh    # además configura el Tesseract local
+```
+
 Requiere Tk (`python3-tk` en Debian/Ubuntu). La ventana permite:
 
 - Elegir entre **archivo PDF** o **directorio de imágenes** (con opción de dividir
