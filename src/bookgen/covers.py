@@ -13,18 +13,18 @@ def _color(value: str, fallback: tuple[int, int, int]) -> tuple[int, int, int]:
         return fallback
     value = value.lstrip("#")
     if len(value) != 6:
-        raise BookgenError(f"Color inválido: {value!r}")
+        raise BookgenError(f"Invalid color: {value!r}")
     try:
         return tuple(int(value[i:i + 2], 16) for i in (0, 2, 4))  # type: ignore[return-value]
     except ValueError as exc:
-        raise BookgenError(f"Color inválido: {value!r}") from exc
+        raise BookgenError(f"Invalid color: {value!r}") from exc
 
 
 def _font(path: str, size: int) -> ImageFont.FreeTypeFont:
     try:
         return ImageFont.truetype(path, size)
     except OSError as exc:
-        raise BookgenError(f"No se pudo cargar la fuente {path}: {exc}") from exc
+        raise BookgenError(f"Could not load font {path}: {exc}") from exc
 
 
 def _fit_font(text: str, path: str, size: int, max_width: int, min_size: int = 24) -> ImageFont.FreeTypeFont:
@@ -70,7 +70,7 @@ def make_cover(package: Path, manifest: dict, config: dict, out_path: Path) -> P
     if template == "none":
         return None
     if template not in {"constructivist", "plain"}:
-        raise BookgenError(f"Plantilla de portada desconocida: {template!r}")
+        raise BookgenError(f"Unknown cover template: {template!r}")
 
     width = int(cfg.get("width", 1600))
     height = int(cfg.get("height", 2400))

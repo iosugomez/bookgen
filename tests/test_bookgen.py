@@ -29,12 +29,12 @@ class ImagesAdapterTest(unittest.TestCase):
             for name, color in [("10.png", "red"), ("2.png", "blue")]:
                 Image.new("RGB", (40, 60), color).save(src / name)
             out = tmp_path / "pkg"
-            options = ImportOptions(title="Libro de prueba", author="Autor", language="es")
+            options = ImportOptions(title="Test book", author="Author", language="en")
             path = import_images(src, out, options)
             data = load_manifest(out)
             self.assertEqual(path, out / "manifest.json")
-            self.assertEqual(data["title"], "Libro de prueba")
-            self.assertEqual(data["author"], "Autor")
+            self.assertEqual(data["title"], "Test book")
+            self.assertEqual(data["author"], "Author")
             self.assertEqual(len(data["pages"]), 2)
             self.assertEqual(data["pages"][0]["label"], "2")
             self.assertEqual(data["pages"][1]["label"], "10")
@@ -45,28 +45,28 @@ class ImagesAdapterTest(unittest.TestCase):
             tmp_path = Path(tmp)
             src = tmp_path / "src"
             src.mkdir()
-            Image.new("RGB", (200, 300), "white").save(src / "hoja.png")
+            Image.new("RGB", (200, 300), "white").save(src / "sheet.png")
             out = tmp_path / "pkg"
             options = ImportOptions(
-                title="Hojas", split_vertical=True, book_id="hojas"
+                title="Sheets", split_vertical=True, book_id="sheets"
             )
             import_images(src, out, options)
             data = load_manifest(out)
             self.assertEqual(len(data["pages"]), 2)
             self.assertEqual(data["pages"][0]["width"], 100)
-            self.assertEqual(data["pages"][0]["label"], "hojaa")
-            self.assertEqual(data["pages"][1]["label"], "hojab")
+            self.assertEqual(data["pages"][0]["label"], "sheeta")
+            self.assertEqual(data["pages"][1]["label"], "sheetb")
 
 
-@unittest.skipUnless(shutil.which("pdftoppm"), "pdftoppm no está instalado")
+@unittest.skipUnless(shutil.which("pdftoppm"), "pdftoppm is not installed")
 class PdfAdapterTest(unittest.TestCase):
     def test_import_pdf_rasterizes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
-            pdf = tmp_path / "libro.pdf"
+            pdf = tmp_path / "book.pdf"
             Image.new("RGB", (300, 400), "white").save(pdf, "PDF")
             out = tmp_path / "pkg"
-            options = ImportOptions(title="PDF de prueba", dpi=72, book_id="pdf-prueba")
+            options = ImportOptions(title="Test PDF", dpi=72, book_id="test-pdf")
             import_pdf(pdf, out, options)
             data = load_manifest(out)
             self.assertGreaterEqual(len(data["pages"]), 1)
@@ -79,10 +79,10 @@ class StructureTest(unittest.TestCase):
         package = tmp_path / "pkg"
         package.mkdir()
         data = new_manifest(
-            book_id="prueba",
-            title="Prueba",
-            author="Autora",
-            language="es",
+            book_id="test",
+            title="Test",
+            author="Author",
+            language="en",
             source={"type": "images", "uri": "x"},
         )
         data["pages"] = [
@@ -92,19 +92,19 @@ class StructureTest(unittest.TestCase):
         save_manifest(package, data)
         (package / "ocr").mkdir()
         (package / "ocr" / "0001.txt").write_text(
-            "MAYAKOVSKY\n\nACTO PRIMERO\n\nANA\n\nHola, Luis.\n\n"
-            "LUIS\n\n(Se va.) Adiós. (1)\n\n(1) Nota de prueba.\n",
+            "MAYAKOVSKY\n\nACT ONE\n\nANA\n\nHello, Louis.\n\n"
+            "LOUIS\n\n(He leaves.) Goodbye. (1)\n\n(1) Test note.\n",
             encoding="utf-8",
         )
         (package / "ocr" / "0002.txt").write_text(
-            "ANA\n\nOtra frase.\n", encoding="utf-8"
+            "ANA\n\nAnother sentence.\n", encoding="utf-8"
         )
         (package / "front.md").write_text(
-            "# Prueba\n\n**Autora**\n\n## Personajes\n\n- **Ana**\n",
+            "# Test\n\n**Author**\n\n## Characters\n\n- **Ana**\n",
             encoding="utf-8",
         )
         (package / "corrections.tsv").write_text(
-            "Hola, Luis.\tHola, Luis corregido.\n", encoding="utf-8"
+            "Hello, Louis.\tHello, Louis corrected.\n", encoding="utf-8"
         )
         return package
 
@@ -114,9 +114,9 @@ class StructureTest(unittest.TestCase):
             config = {
                 "structure": {
                     "mode": "play",
-                    "cast": ["ANA", "LUIS"],
-                    "act_pattern": r"^ACTO\b.{0,10}$",
-                    "act_names": ["primero"],
+                    "cast": ["ANA", "LOUIS"],
+                    "act_pattern": r"^ACT\b.{0,10}$",
+                    "act_names": ["one"],
                     "header_patterns": [r"^MAYAKOVSKY$"],
                     "front_matter": "front.md",
                     "corrections_file": "corrections.tsv",
@@ -124,12 +124,12 @@ class StructureTest(unittest.TestCase):
             }
             md_path = build_markdown(package, config)
             text = md_path.read_text(encoding="utf-8")
-            self.assertIn("## Acto primero", text)
+            self.assertIn("## Act one", text)
             self.assertIn("**ANA**", text)
-            self.assertIn("**LUIS**", text)
-            self.assertIn("Hola, Luis corregido.", text)
+            self.assertIn("**LOUIS**", text)
+            self.assertIn("Hello, Louis corrected.", text)
             self.assertIn("[^1]", text)
-            self.assertIn("[^1]: Nota de prueba.", text)
+            self.assertIn("[^1]: Test note.", text)
             self.assertNotIn("MAYAKOVSKY", text)
             self.assertNotIn("(1)", text)
 
@@ -137,47 +137,47 @@ class StructureTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             package = Path(tmp) / "pkg"
             package.mkdir()
-            data = new_manifest(book_id="prosa", title="Prosa")
+            data = new_manifest(book_id="prose", title="Prose")
             data["pages"] = [{"file": "pages/0001.png", "label": "1"}]
             save_manifest(package, data)
             (package / "ocr").mkdir()
             (package / "ocr" / "0001.txt").write_text(
-                "Primera línea\ncontinúa aquí.\n\nOtro párrafo.\n",
+                "First line\ncontinues here.\n\nAnother paragraph.\n",
                 encoding="utf-8",
             )
             config = {"structure": {"mode": "prose", "corrections_file": "none.tsv"}}
             text = build_markdown(package, config).read_text(encoding="utf-8")
-            self.assertIn("# Prosa", text)
-            self.assertIn("Primera línea continúa aquí.", text)
-            self.assertIn("Otro párrafo.", text)
+            self.assertIn("# Prose", text)
+            self.assertIn("First line continues here.", text)
+            self.assertIn("Another paragraph.", text)
 
 
-@unittest.skipUnless(shutil.which("pandoc"), "pandoc no está instalado")
+@unittest.skipUnless(shutil.which("pandoc"), "pandoc is not installed")
 class ServiceTest(unittest.TestCase):
     def test_generate_book_from_images_with_mocked_ocr(self) -> None:
         def fake_ocr(package: Path, config: dict, *, force: bool = False, progress=None) -> list[Path]:
             del config, force
             if progress:
-                progress("OCR simulado")
+                progress("Simulated OCR")
             ocr_dir = package / "ocr"
             ocr_dir.mkdir(parents=True, exist_ok=True)
             target = ocr_dir / "0001.txt"
-            target.write_text("ANA\n\nHola mundo.\n", encoding="utf-8")
+            target.write_text("ANA\n\nHello world.\n", encoding="utf-8")
             return [target]
 
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
             src = tmp_path / "src"
             src.mkdir()
-            Image.new("RGB", (120, 160), "white").save(src / "pagina.png")
+            Image.new("RGB", (120, 160), "white").save(src / "page.png")
             out = tmp_path / "out"
             options = GenerateOptions(
                 source_type="images",
                 source_path=src,
                 output_dir=out,
-                title="Libro de prueba",
-                author="Autora",
-                subtitle="Subtítulo",
+                title="Test book",
+                author="Author",
+                subtitle="Subtitle",
                 mode="play",
                 cast=["ANA"],
                 cover=False,
@@ -188,35 +188,35 @@ class ServiceTest(unittest.TestCase):
             ):
                 result = generate_book(options)
             self.assertTrue(result.epub_path.exists())
-            self.assertEqual(result.epub_path.name, "libro-de-prueba.epub")
+            self.assertEqual(result.epub_path.name, "test-book.epub")
             self.assertTrue(result.markdown_path.exists())
             self.assertEqual(result.warnings, [])
             md = result.markdown_path.read_text(encoding="utf-8")
-            self.assertIn("# Libro de prueba", md)
+            self.assertIn("# Test book", md)
             self.assertIn("**ANA**", md)
-            self.assertIn("Hola mundo.", md)
+            self.assertIn("Hello world.", md)
 
     def test_first_page_cover_uses_first_image_and_skips_it_in_text(self) -> None:
         def fake_ocr(package: Path, config: dict, *, force: bool = False, progress=None) -> list[Path]:
             del config, force, progress
             ocr_dir = package / "ocr"
             ocr_dir.mkdir(parents=True, exist_ok=True)
-            (ocr_dir / "0001.txt").write_text("TEXTO DE LA PORTADA\n", encoding="utf-8")
-            (ocr_dir / "0002.txt").write_text("ANA\n\nHola mundo.\n", encoding="utf-8")
+            (ocr_dir / "0001.txt").write_text("COVER TEXT\n", encoding="utf-8")
+            (ocr_dir / "0002.txt").write_text("ANA\n\nHello world.\n", encoding="utf-8")
             return [ocr_dir / "0002.txt"]
 
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
             src = tmp_path / "src"
             src.mkdir()
-            Image.new("RGB", (120, 160), "red").save(src / "01_portada.png")
-            Image.new("RGB", (120, 160), "white").save(src / "02_pagina.png")
+            Image.new("RGB", (120, 160), "red").save(src / "01_cover.png")
+            Image.new("RGB", (120, 160), "white").save(src / "02_page.png")
             out = tmp_path / "out"
             options = GenerateOptions(
                 source_type="images",
                 source_path=src,
                 output_dir=out,
-                title="Con portada escaneada",
+                title="With scanned cover",
                 mode="play",
                 cast=["ANA"],
                 cover=True,
@@ -228,8 +228,8 @@ class ServiceTest(unittest.TestCase):
             ):
                 result = generate_book(options)
             md = result.markdown_path.read_text(encoding="utf-8")
-            self.assertIn("Hola mundo.", md)
-            self.assertNotIn("TEXTO DE LA PORTADA", md)
+            self.assertIn("Hello world.", md)
+            self.assertNotIn("COVER TEXT", md)
             config_text = (result.package_dir / "book.toml").read_text(encoding="utf-8")
             self.assertIn('image = "pages/0001.png"', config_text)
             self.assertIn("skip_pages = [1]", config_text)
@@ -248,11 +248,11 @@ class OcrTest(unittest.TestCase):
             import_images(
                 src,
                 package,
-                ImportOptions(title="OCR", book_id="ocr-prueba"),
+                ImportOptions(title="OCR", book_id="ocr-test"),
             )
             config = {"ocr": {}, "structure": {"skip_pages": [1]}}
             with mock.patch(
-                "bookgen.pipeline.ocr.reconstruct_page", return_value="texto"
+                "bookgen.pipeline.ocr.reconstruct_page", return_value="text"
             ) as mocked:
                 outputs = run_ocr(package, config)
             self.assertEqual([p.name for p in outputs], ["0002.txt"])

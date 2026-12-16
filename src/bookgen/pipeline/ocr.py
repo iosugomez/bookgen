@@ -14,12 +14,12 @@ def _tesseract_path(configured: str) -> str:
     if "/" in configured:
         path = Path(configured)
         if not path.exists():
-            raise BookgenError(f"No existe el binario de Tesseract: {path}")
+            raise BookgenError(f"Tesseract binary does not exist: {path}")
         return str(path)
     found = shutil.which(configured)
     if not found:
         raise BookgenError(
-            f"No se encontró {configured!r}. Instala Tesseract o indica [ocr].tesseract."
+            f"Could not find {configured!r}. Install Tesseract or set [ocr].tesseract."
         )
     return found
 
@@ -50,7 +50,7 @@ def reconstruct_page(image: Path, cfg: dict) -> str:
         )
     except subprocess.CalledProcessError as exc:
         detail = (exc.stderr or "").strip()
-        raise BookgenError(f"Tesseract falló en {image}: {detail}") from exc
+        raise BookgenError(f"Tesseract failed on {image}: {detail}") from exc
 
     lines: dict[tuple, dict] = {}
     for row in proc.stdout.splitlines()[1:]:
@@ -119,10 +119,10 @@ def run_ocr(
         if index in skip_pages:
             continue
         if not image.exists():
-            raise BookgenError(f"No existe la página {image}")
+            raise BookgenError(f"Page does not exist: {image}")
         target = ocr_dir / f"{index:04d}.txt"
         if force or not target.exists() or target.stat().st_size == 0:
-            message = f"OCR página {index}/{len(pages)}..."
+            message = f"OCR page {index}/{len(pages)}..."
             if progress:
                 progress(message)
             else:

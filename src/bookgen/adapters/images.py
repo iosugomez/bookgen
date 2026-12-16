@@ -20,17 +20,17 @@ IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".webp", ".bmp"}
 def list_images(path: Path) -> list[Path]:
     if path.is_file():
         if path.suffix.lower() not in IMAGE_EXTENSIONS:
-            raise BookgenError(f"Formato de imagen no soportado: {path}")
+            raise BookgenError(f"Unsupported image format: {path}")
         return [path]
     if not path.is_dir():
-        raise BookgenError(f"No existe el directorio de imágenes: {path}")
+        raise BookgenError(f"Image directory does not exist: {path}")
     files = [
         item
         for item in path.iterdir()
         if item.is_file() and item.suffix.lower() in IMAGE_EXTENSIONS
     ]
     if not files:
-        raise BookgenError(f"No se encontraron imágenes en {path}")
+        raise BookgenError(f"No images found in {path}")
     return sorted(files, key=lambda item: natural_key(item.name))
 
 

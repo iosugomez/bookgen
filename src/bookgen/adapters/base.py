@@ -29,7 +29,7 @@ def prepare_output(out_dir: Path, force: bool) -> Path:
     manifest = out_dir / "manifest.json"
     if manifest.exists() and not force:
         raise BookgenError(
-            f"Ya existe {manifest}. Usa --force para reimportar el libro."
+            f"Manifest already exists: {manifest}. Use --force to reimport the book."
         )
     pages = out_dir / "pages"
     if pages.exists() and force:

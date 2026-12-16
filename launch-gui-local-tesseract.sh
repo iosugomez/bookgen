@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Lanza la interfaz gráfica usando el Tesseract local extraído en /tmp/opencode/debs/root.
-# Se puede cambiar la raíz con BOOKGEN_TESSERACT_ROOT.
+# Launch the graphical interface using the local Tesseract extracted in /tmp/opencode/debs/root.
+# Override the root with BOOKGEN_TESSERACT_ROOT.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -11,7 +11,7 @@ if [[ -x "$TESS_ROOT/usr/bin/tesseract" ]]; then
   export BOOKGEN_TESSDATA="$TESS_ROOT/usr/share/tesseract-ocr/5/tessdata"
   export BOOKGEN_TESSERACT_LIB="$TESS_ROOT/usr/lib/x86_64-linux-gnu"
 else
-  echo "Aviso: no se encontró Tesseract local en $TESS_ROOT; se usará el del sistema." >&2
+  echo "Warning: local Tesseract not found at $TESS_ROOT; using the system Tesseract." >&2
 fi
 
 exec "$SCRIPT_DIR/launch-gui.sh" "$@"

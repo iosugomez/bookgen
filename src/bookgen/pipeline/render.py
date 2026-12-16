@@ -15,12 +15,12 @@ def _pandoc_path(configured: str) -> str:
     if "/" in configured:
         path = Path(configured)
         if not path.exists():
-            raise BookgenError(f"No existe Pandoc en {path}")
+            raise BookgenError(f"Pandoc does not exist at {path}")
         return str(path)
     found = shutil.which(configured)
     if not found:
         raise BookgenError(
-            f"No se encontró {configured!r}. Instala Pandoc o indica [render].pandoc."
+            f"Could not find {configured!r}. Install Pandoc or set [render].pandoc."
         )
     return found
 
@@ -37,7 +37,7 @@ def render_epub(
     manifest = load_manifest(package, check_files=False)
     cfg = config.get("render", {})
     if progress:
-        progress("Generando EPUB con Pandoc...")
+        progress("Generating EPUB with Pandoc...")
     if markdown_path is None:
         markdown_path = package / "build" / f"{manifest['id']}.md"
     if not markdown_path.exists():
@@ -90,9 +90,9 @@ def render_epub(
     try:
         proc = subprocess.run(cmd, capture_output=True, text=True, env=env)
     except FileNotFoundError as exc:
-        raise BookgenError("No se encontró Pandoc") from exc
+        raise BookgenError("Could not find Pandoc") from exc
     if proc.returncode != 0:
-        raise BookgenError(f"Pandoc falló: {proc.stderr.strip()}")
+        raise BookgenError(f"Pandoc failed: {proc.stderr.strip()}")
     message = f"EPUB: {out_path} ({out_path.stat().st_size} bytes)"
     print(message)
     if progress:

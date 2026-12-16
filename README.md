@@ -1,22 +1,25 @@
 # bookgen
 
-Convierte libros escaneados (imágenes o PDF) en Markdown y EPUB de texto.
+> **Fully generated with AI.** This tool — code, tests, and documentation — was
+> generated entirely with AI.
 
-El flujo es local y sin red:
+Converts scanned books (images or PDF) into Markdown and text EPUB files.
+
+The pipeline runs locally and needs no network:
 
 ```text
-imágenes / PDF -> paquete normalizado -> OCR -> estructura -> Markdown -> EPUB
+images / PDF -> normalized package -> OCR -> structure -> Markdown -> EPUB
 ```
 
-## Requisitos
+## Requirements
 
-- Python 3.11 o superior
+- Python 3.11 or newer
 - [Pillow](https://python-pillow.org/)
 - [Pandoc](https://pandoc.org/)
-- Tesseract con el paquete de idioma correspondiente (por ejemplo `spa`)
-- Poppler (`pdftoppm`) para importar PDF
+- Tesseract with the corresponding language data (for example `eng` or `spa`)
+- Poppler (`pdftoppm`) to import PDF files
 
-## Instalación
+## Installation
 
 ```bash
 python3 -m venv .venv
@@ -24,111 +27,111 @@ python3 -m venv .venv
 pip install -e .
 ```
 
-## Uso rápido
+## Quick start
 
-### Desde un PDF
+### From a PDF
 
 ```bash
-bookgen import pdf libro.pdf \
-  --out libros/mi-libro \
-  --title "Mi libro" \
-  --author "Autora" \
-  --language es \
+bookgen import pdf book.pdf \
+  --out books/my-book \
+  --title "My book" \
+  --author "Author" \
+  --language en \
   --dpi 300
 
-bookgen build libros/mi-libro
+bookgen build books/my-book
 ```
 
-`import` crea un `book.toml` básico si no existe. Para un libro de teatro hay
-que editar `book.toml` y añadir la lista de personajes (`cast`).
+`import` creates a basic `book.toml` if it does not exist. For a play, edit
+`book.toml` and add the cast list (`cast`).
 
-### Desde imágenes
+### From images
 
 ```bash
-bookgen import images ./paginas \
-  --out libros/mi-libro \
-  --title "Mi libro" \
-  --author "Autora" \
-  --language es
+bookgen import images ./pages \
+  --out books/my-book \
+  --title "My book" \
+  --author "Author" \
+  --language en
 ```
 
-Si cada imagen contiene dos páginas enfrentadas:
+If each image contains two facing pages:
 
 ```bash
-bookgen import images ./hojas \
-  --out libros/mi-libro \
-  --title "Mi libro" \
+bookgen import images ./sheets \
+  --out books/my-book \
+  --title "My book" \
   --split-vertical
 ```
 
-Opciones útiles de `import`:
+Useful `import` options:
 
-- `--link`: enlaza los PNG en vez de copiarlos (útil para pruebas locales).
-- `--force`: vuelve a crear el manifiesto y las páginas.
-- `--id`: fuerza el identificador del libro.
-- En `pdf`: `--dpi`, `--first-page`, `--last-page`.
+- `--link`: symlink the PNG files instead of copying them (useful for local tests).
+- `--force`: recreate the manifest and pages.
+- `--id`: force the book identifier.
+- For `pdf`: `--dpi`, `--first-page`, `--last-page`.
 
-### Construir
-
-```bash
-bookgen build libros/mi-libro
-```
-
-Genera:
-
-```text
-libros/mi-libro/build/mi-libro.md
-libros/mi-libro/build/mi-libro.epub
-```
-
-Y ejecuta una revisión de notas, XML y enlaces internos.
-
-Comandos por fases:
+### Build
 
 ```bash
-bookgen ocr libros/mi-libro
-bookgen markdown libros/mi-libro
-bookgen epub libros/mi-libro
-bookgen check libros/mi-libro
-bookgen info libros/mi-libro
+bookgen build books/my-book
 ```
 
-## Paquete de un libro
+Produces:
 
 ```text
-libros/mi-libro/
-  manifest.json       # datos del libro, origen y páginas
-  book.toml           # configuración de OCR, estructura, render y portada
-  corrections.tsv     # correcciones manuales de OCR
-  front.md            # texto inicial opcional (título, personajes, etc.)
-  pages/0001.png      # páginas normalizadas
+books/my-book/build/my-book.md
+books/my-book/build/my-book.epub
+```
+
+It also checks footnotes, XML, and internal links.
+
+Individual pipeline commands:
+
+```bash
+bookgen ocr books/my-book
+bookgen markdown books/my-book
+bookgen epub books/my-book
+bookgen check books/my-book
+bookgen info books/my-book
+```
+
+## Book package
+
+```text
+books/my-book/
+  manifest.json       # book data, source, and pages
+  book.toml           # OCR, structure, render, and cover configuration
+  corrections.tsv     # manual OCR corrections
+  front.md            # optional opening text (title, characters, etc.)
+  pages/0001.png      # normalized pages
   pages/0002.png
-  ocr/0001.txt        # caché de OCR, regenerable
-  build/              # Markdown y EPUB generados
+  ocr/0001.txt        # regenerable OCR cache
+  build/              # generated Markdown and EPUB
 ```
 
 ### `manifest.json`
 
-Guarda los datos que no dependen de cómo se procesa el libro: título, autor,
-idioma, origen, lista ordenada de páginas y dimensiones. Normalmente lo crea
-`bookgen import`; no hace falta editarlo a mano.
+Stores the data that does not depend on how the book is processed: title,
+author, language, source, ordered page list, and dimensions. It is normally
+created by `bookgen import`; you do not need to edit it by hand.
 
 ### `book.toml`
 
-Ejemplo para un libro de teatro:
+Example for a play:
 
 ```toml
 [ocr]
 tesseract = "tesseract"
-language = "spa"
+language = "eng"
 psm = 4
 
 [structure]
 mode = "play"
-cast = ["ANA", "LUIS"]
-act_names = ["primero", "segundo"]
-act_pattern = '^ACTO\b.{0,10}$'
-header_patterns = ['^MI LIBRO$']
+cast = ["ANA", "LOUIS"]
+act_names = ["one", "two"]
+act_pattern = '^ACT\b.{0,10}$'
+header_patterns = ['^MY BOOK$']
 signature_pattern = ''
 note_pattern = '^\((\d{1,3})\)\s*'
 front_matter = "front.md"
@@ -144,66 +147,67 @@ css = "style.css"
 [cover]
 enabled = true
 template = "constructivist"
-footer = "Traducción del ruso"
+footer = "Translated from Russian"
 ```
 
-Para un libro de prosa:
+For prose:
 
 ```toml
 [structure]
 mode = "prose"
-heading_pattern = '^CAPÍTULO\b'
+heading_pattern = '^CHAPTER\b'
 corrections_file = "corrections.tsv"
 ```
 
-En modo `prose` no se detectan personajes ni acotaciones: se unen líneas en
-párrafos separados por líneas en blanco.
+In `prose` mode there is no character or stage-direction detection: lines are
+joined into paragraphs separated by blank lines.
 
-### Correcciones de OCR
+### OCR corrections
 
-`corrections.tsv` contiene una corrección por línea:
+`corrections.tsv` contains one correction per line:
 
 ```text
-texto_original<TAB>texto_corregido
+original_text<TAB>corrected_text
 ```
 
-Las líneas que empiezan por `#` son comentarios. Se admiten `\n` literales en
-el texto para representar saltos de línea.
+Lines starting with `#` are comments. Literal `\n` sequences in either field
+represent line breaks.
 
-### Tesseract y rutas personalizadas
+### Tesseract and custom paths
 
-Si Tesseract no está en el `PATH`, se puede indicar su ruta en `[ocr]`:
+If Tesseract is not on `PATH`, set its path in `[ocr]`:
 
 ```toml
 [ocr]
-tesseract = "/ruta/a/tesseract"
-tessdata = "/ruta/a/tessdata"
-ld_library_path = "/ruta/a/librerias"
+tesseract = "/path/to/tesseract"
+tessdata = "/path/to/tessdata"
+ld_library_path = "/path/to/libraries"
 ```
 
-## Portada
+## Cover
 
-Por defecto se genera una portada constructivista con Pillow. Se puede
-configurar en `[cover]`:
+By default, a constructivist cover is generated with Pillow. It can be
+configured in `[cover]`:
 
-- `template`: `constructivist`, `plain` o `none`.
-- `subtitle_lines`: líneas fijas del subtítulo.
-- `footer`: texto inferior.
-- `background`, `accent`, `ink`: colores `#rrggbb`.
-- `serif_font`, `sans_bold_font`, `sans_font`: rutas a fuentes TTF.
-- `image`: ruta a una portada propia dentro del paquete (tiene prioridad).
+- `template`: `constructivist`, `plain`, or `none`.
+- `subtitle_lines`: fixed subtitle lines.
+- `footer`: bottom text.
+- `background`, `accent`, `ink`: `#rrggbb` colors.
+- `serif_font`, `sans_bold_font`, `sans_font`: paths to TTF fonts.
+- `image`: path to a custom cover inside the package (takes priority).
 
-### Portada incluida en el PDF o en las imágenes
+### Cover included in the PDF or images
 
-Si el PDF ya trae su propia portada en la primera página, en la interfaz elige
-**«Primera página del archivo (no va al texto)»**. En ese caso:
+If the PDF already has its own cover on the first page, choose
+**"First page of the file (not included in text)"** in the graphical interface.
+In that case:
 
-- La primera página se usa como imagen de portada del EPUB.
-- Esa primera página se omite del OCR y del texto del libro.
-- Se configura como `image = "pages/0001.png"` en `[cover]` y `skip_pages = [1]`
-  en `[structure]`.
+- The first page is used as the EPUB cover image.
+- That first page is skipped by OCR and omitted from the book text.
+- It is configured as `image = "pages/0001.png"` in `[cover]` and
+  `skip_pages = [1]` in `[structure]`.
 
-Si quieres hacerlo a mano en `book.toml`:
+To do it manually in `book.toml`:
 
 ```toml
 [structure]
@@ -214,74 +218,80 @@ enabled = true
 image = "pages/0001.png"
 ```
 
-## Interfaz gráfica (Linux)
+## Graphical interface (Linux)
 
 ```bash
 bookgen-gui
-# o también
+# or
 bookgen gui
 ```
 
-Desde la raíz del proyecto hay dos lanzadores:
+There are two launchers in the project root:
 
 ```bash
-./launch-gui.sh                    # usa el entorno virtual del proyecto
-./launch-gui-local-tesseract.sh    # además configura el Tesseract local
+./launch-gui.sh                    # uses the project virtual environment
+./launch-gui-local-tesseract.sh    # also configures local Tesseract
 ```
 
-Requiere Tk (`python3-tk` en Debian/Ubuntu). La ventana permite:
+Requires Tk (`python3-tk` on Debian/Ubuntu). The window lets you:
 
-- Elegir entre **archivo PDF** o **directorio de imágenes** (con opción de dividir
-  hojas verticalmente).
-- Rellenar título, autor, subtítulo, idioma, modo (Teatro/Prosa), idioma de OCR y
-  personajes para teatro.
-- Elegir la carpeta de salida (por defecto, la raíz del proyecto).
-- Elegir el tipo de portada (generada, primera página del archivo o sin portada)
-  y sobrescribir resultados existentes.
-- Pulsar **Generar EPUB** y ver el progreso en el registro.
+- Choose a **PDF file** or an **image directory** (with an option to split
+  sheets vertically).
+- Fill in title, author, subtitle, language, mode (Play/Prose), OCR language,
+  and cast for plays.
+- Choose the output directory (defaults to the project root).
+- Choose the cover type (generated, first page of the file, or no cover) and
+  overwrite existing results.
+- Click **Generate EPUB** and watch progress in the log.
 
-Los archivos generados (`<id>.epub` y `<id>.md`) se copian a la carpeta de salida
-elegida. Las páginas normalizadas y la caché de OCR se guardan en
-`~/.cache/bookgen/` (configurable con `BOOKGEN_CACHE_DIR`).
+Generated files (`<id>.epub` and `<id>.md`) are copied to the chosen output
+directory. Normalized pages and the OCR cache are stored in `~/.cache/bookgen/`
+(configurable with `BOOKGEN_CACHE_DIR`).
 
-Si Tesseract no está en el `PATH`, la interfaz admite las variables de entorno:
+If Tesseract is not on `PATH`, the graphical interface supports these
+environment variables:
 
 ```bash
-BOOKGEN_TESSERACT=/ruta/a/tesseract \
-BOOKGEN_TESSDATA=/ruta/a/tessdata \
-BOOKGEN_TESSERACT_LIB=/ruta/a/librerias \
+BOOKGEN_TESSERACT=/path/to/tesseract \
+BOOKGEN_TESSDATA=/path/to/tessdata \
+BOOKGEN_TESSERACT_LIB=/path/to/libraries \
 bookgen-gui
 ```
 
-## Ejemplo incluido: *El baño*
+## Included example: *El baño*
 
-En `libros/el-bano/` está la configuración del libro de Maiakovski como caso
-de prueba del motor. Las imágenes de las páginas y el OCR no se incluyen en el
-repositorio; en local se pueden regenerar a partir del escaneo o reimportar con
+`libros/el-bano/` contains the configuration for Maiakovski's book as an engine
+regression case. Page images and OCR output are not committed to the repository;
+they can be regenerated locally from the scan or reimported with
 `bookgen import images`.
 
-Para construir el ejemplo localmente:
+To build the example locally:
 
 ```bash
 bookgen build libros/el-bano --skip-ocr
 ```
 
-## Pruebas
+## Tests
 
 ```bash
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
 
-Las pruebas cubren los adaptadores de imágenes y PDF, el manifiesto, la
-reconstrucción de texto de teatro con notas y correcciones, y el modo prosa.
+The tests cover the image and PDF adapters, the manifest, play reconstruction
+with notes and corrections, prose mode, OCR page skipping, cover handling, and
+the end-to-end service.
 
-## Limitaciones
+## Limitations
 
-- La detección de personajes, acotaciones y notas es heurística y depende de
-  la configuración del libro.
-- Un OCR de un escaneo antiguo puede tener errores; las correcciones manuales
-  se guardan aparte para no ensuciar el código.
-- Solo se incluyen adaptadores locales de imágenes y PDF. No hay descarga
-  desde URLs ni scrapers.
-- No se incluye OCR para textos ya digitales (EPUB/HTML); el foco es material
-  escaneado.
+- Character, stage-direction, and footnote detection is heuristic and depends on
+  the book configuration.
+- OCR of old scans can contain errors; manual corrections are stored separately
+  so they do not clutter the code.
+- Only local image and PDF adapters are included. There is no URL downloading or
+  scraping.
+- OCR for already digital texts (EPUB/HTML) is not included; the focus is scanned
+  material.
+
+---
+
+*Fully generated with AI.*

@@ -41,12 +41,12 @@ class StructureRules:
         self.case_ratio = float(cfg.get("case_ratio", 0.75))
         self.speaker_max_len = int(cfg.get("speaker_max_len", 45))
         self.stage_min_len = int(cfg.get("stage_min_len", 25))
-        self.act_label = str(cfg.get("act_label", "Acto"))
+        self.act_label = str(cfg.get("act_label", "Act"))
         self.act_names = [str(item) for item in cfg.get("act_names", [])]
         self.act_max_len = int(cfg.get("act_max_len", 20))
         self.note_position = float(cfg.get("note_position", 0.55))
-        self.note_hints = [str(item) for item in cfg.get("note_hints", ["del T.", "N. del"])]
-        self.act_re = re.compile(str(cfg.get("act_pattern", r"^ACTO\b.{0,10}$")), re.IGNORECASE)
+        self.note_hints = [str(item) for item in cfg.get("note_hints", ["Translator's note", "Note"])]
+        self.act_re = re.compile(str(cfg.get("act_pattern", r"^ACT\b.{0,10}$")), re.IGNORECASE)
         self.note_re = re.compile(str(cfg.get("note_pattern", r"^\((\d{1,3})\)\s*")))
         self.page_re = re.compile(str(cfg.get("page_number_pattern", r"^\d{1,3}\s*[.,/|]*$")))
         self.header_res = [
@@ -68,7 +68,7 @@ class StructureRules:
         for cast, cast_norm in zip(self.cast, self.cast_norm):
             if candidate == cast_norm:
                 return cast
-        # Algunos OCR anteponen una etiqueta al nombre del personaje.
+        # Some OCR prefixes a label to the character name.
         for prefix in ("MECANOGRAFA ", "MECANÓGRAFA "):
             if candidate.startswith(prefix):
                 rest = candidate[len(prefix):]
@@ -141,7 +141,7 @@ class StructureRules:
             if cleaned is not None:
                 lines.append(cleaned)
 
-        # Notas al pie de página.
+        # Footnotes.
         notes: list[tuple[str, str]] = []
         main: list[str] = []
         index = 0
@@ -303,7 +303,7 @@ def load_corrections(path: Path) -> list[tuple[str, str]]:
             continue
         parts = line.split("\t")
         if len(parts) < 2:
-            raise BookgenError(f"Corrección inválida en {path}:{number}")
+            raise BookgenError(f"Invalid correction in {path}:{number}")
         old = parts[0].replace("\\n", "\n")
         new = parts[1].replace("\\n", "\n")
         corrections.append((old, new))
@@ -330,7 +330,7 @@ def build_markdown(
     del force
     manifest = load_manifest(package, check_files=False)
     if progress:
-        progress("Reconstruyendo Markdown...")
+        progress("Rebuilding Markdown...")
     cfg = config.get("structure", {})
     rules = StructureRules(cfg)
     ocr_dir = package / "ocr"
@@ -343,7 +343,7 @@ def build_markdown(
         path = ocr_dir / f"{index:04d}.txt"
         if not path.exists():
             raise BookgenError(
-                f"Falta el OCR de la página {index}: {path}. Ejecuta 'bookgen ocr'."
+                f"Missing OCR for page {index}: {path}. Run 'bookgen ocr'."
             )
         paras, notes = rules.parse_page(path.read_text(encoding="utf-8", errors="replace"))
         parsed_pages.append((paras, notes))
@@ -443,8 +443,8 @@ def build_markdown(
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(md, encoding="utf-8")
     summary = (
-        f"Markdown: {out_path} ({len(md)} caracteres, "
-        f"{act_index} actos, {len(all_notes)} notas)"
+        f"Markdown: {out_path} ({len(md)} chars, "
+        f"{act_index} acts, {len(all_notes)} notes)"
     )
     print(summary)
     if progress:

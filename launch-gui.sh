@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lanza la interfaz gráfica de bookgen usando el entorno virtual del proyecto.
+# Launch the bookgen graphical interface using the project's virtual environment.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -13,7 +13,7 @@ if command -v bookgen-gui >/dev/null 2>&1; then
   exec bookgen-gui "$@"
 fi
 
-echo "No se encontró bookgen-gui." >&2
-echo "Prepara el entorno con:" >&2
+echo "bookgen-gui was not found." >&2
+echo "Set up the environment with:" >&2
 echo "  python3 -m venv .venv && .venv/bin/pip install -e ." >&2
 exit 1

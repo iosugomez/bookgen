@@ -9,7 +9,7 @@ def slugify(value: str) -> str:
     value = unicodedata.normalize("NFKD", value)
     value = value.encode("ascii", "ignore").decode("ascii")
     value = re.sub(r"[^a-zA-Z0-9]+", "-", value).strip("-").lower()
-    return value or "libro"
+    return value or "book"
 
 
 def natural_key(value: str) -> list[object]:

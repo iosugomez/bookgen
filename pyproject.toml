@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "bookgen"
 version = "0.1.0"
-description = "Convierte imágenes o PDFs escaneados en Markdown y EPUB de texto."
+description = "Convert scanned books (images or PDF) into Markdown and EPUB. Fully generated with AI."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

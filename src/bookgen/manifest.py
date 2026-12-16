@@ -18,11 +18,11 @@ def manifest_path(package: Path) -> Path:
 def load_manifest(package: Path, *, check_files: bool = True) -> dict[str, Any]:
     path = manifest_path(package)
     if not path.exists():
-        raise BookgenError(f"No existe {path}")
+        raise BookgenError(f"File does not exist: {path}")
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
-        raise BookgenError(f"manifest.json inválido: {exc}") from exc
+        raise BookgenError(f"Invalid manifest.json: {exc}") from exc
     validate_manifest(data, check_files=package if check_files else None)
     return data
 
@@ -62,31 +62,31 @@ def new_manifest(
 
 def validate_manifest(data: dict[str, Any], *, check_files: Path | None = None) -> None:
     if not isinstance(data, dict):
-        raise BookgenError("manifest.json debe ser un objeto")
+        raise BookgenError("manifest.json must be a JSON object")
     if data.get("schema_version") != SCHEMA_VERSION:
         raise BookgenError(
-            f"schema_version no soportada: {data.get('schema_version')!r}"
+            f"Unsupported schema_version: {data.get('schema_version')!r}"
         )
     for key in ("id", "title", "language", "pages"):
         if key not in data:
-            raise BookgenError(f"Falta el campo obligatorio {key!r}")
+            raise BookgenError(f"Missing required field {key!r}")
     if not isinstance(data["pages"], list) or not data["pages"]:
-        raise BookgenError("El manifiesto no contiene páginas")
+        raise BookgenError("The manifest contains no pages")
 
     seen: set[str] = set()
     for index, page in enumerate(data["pages"], start=1):
         if not isinstance(page, dict):
-            raise BookgenError(f"La página {index} no es un objeto")
+            raise BookgenError(f"Page {index} is not an object")
         file_name = page.get("file")
         if not file_name:
-            raise BookgenError(f"La página {index} no tiene 'file'")
+            raise BookgenError(f"Page {index} has no 'file'")
         if file_name in seen:
-            raise BookgenError(f"Página duplicada en el manifiesto: {file_name}")
+            raise BookgenError(f"Duplicate page in manifest: {file_name}")
         seen.add(file_name)
         if check_files is not None:
             path = check_files / file_name
             if not path.exists():
-                raise BookgenError(f"No existe la página {path}")
+                raise BookgenError(f"Page does not exist: {path}")
 
 
 def page_paths(package: Path, data: dict[str, Any]) -> list[Path]:

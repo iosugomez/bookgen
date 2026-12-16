@@ -15,28 +15,28 @@ def check_markdown(md_path: Path) -> list[str]:
     defs = set(re.findall(r"^\[\^([^\]]+)\]:", text, re.M))
     refs = set(re.findall(r"\[\^([^\]]+)\](?!:)", text))
     for key in sorted(refs - defs):
-        issues.append(f"Nota referenciada sin definición: {key}")
+        issues.append(f"Footnote referenced without definition: {key}")
     for key in sorted(defs - refs):
-        issues.append(f"Nota definida sin referencia: {key}")
+        issues.append(f"Footnote defined without reference: {key}")
     if "[^" in text and not defs and not refs:
-        issues.append("Hay marcas de nota literales sin procesar")
+        issues.append("Unprocessed literal footnote markers found")
     return issues
 
 
 def check_epub(epub_path: Path) -> list[str]:
     issues: list[str] = []
     if not epub_path.exists():
-        return [f"No existe {epub_path}"]
+        return [f"File does not exist: {epub_path}"]
     try:
         archive = zipfile.ZipFile(epub_path)
     except zipfile.BadZipFile as exc:
-        return [f"EPUB no es un ZIP válido: {exc}"]
+        return [f"EPUB is not a valid ZIP: {exc}"]
 
     names = set(archive.namelist())
     if "mimetype" not in names:
-        issues.append("Falta mimetype")
+        issues.append("Missing mimetype")
     elif archive.read("mimetype") != b"application/epub+zip":
-        issues.append("mimetype incorrecto")
+        issues.append("Incorrect mimetype")
 
     documents: dict[str, str] = {}
     for name in archive.namelist():
@@ -46,7 +46,7 @@ def check_epub(epub_path: Path) -> list[str]:
             try:
                 ET.fromstring(raw)
             except ET.ParseError as exc:
-                issues.append(f"XML inválido en {name}: {exc}")
+                issues.append(f"Invalid XML in {name}: {exc}")
 
     ids_by_file: dict[str, set[str]] = {}
     for name, raw in documents.items():
@@ -69,10 +69,10 @@ def check_epub(epub_path: Path) -> list[str]:
                 if candidate in names:
                     target = candidate
             if target not in names:
-                issues.append(f"Enlace roto en {name}: {href}")
+                issues.append(f"Broken link in {name}: {href}")
                 continue
             if fragment and fragment not in ids_by_file.get(target, set()):
-                issues.append(f"Ancla inexistente en {name}: {href}")
+                issues.append(f"Missing anchor in {name}: {href}")
 
     text = " ".join(
         re.sub(r"<[^>]+>", " ", raw)
@@ -80,7 +80,7 @@ def check_epub(epub_path: Path) -> list[str]:
         if name.endswith((".xhtml", ".html"))
     )
     if "[^" in text:
-        issues.append("El EPUB contiene marcas [^...] sin procesar")
+        issues.append("The EPUB contains unprocessed [^...] markers")
     return issues
 
 
@@ -93,12 +93,12 @@ def run_checks(package: Path) -> bool:
     if md_path.exists():
         issues.extend(check_markdown(md_path))
     else:
-        issues.append(f"Falta {md_path}")
+        issues.append(f"Missing {md_path}")
     issues.extend(check_epub(epub_path))
     if issues:
-        print("Revisión con avisos:")
+        print("Review found warnings:")
         for issue in issues:
             print(f"  - {issue}")
         return False
-    print("Revisión OK: notas, XML y enlaces internos correctos.")
+    print("Review OK: notes, XML, and internal links are valid.")
     return True

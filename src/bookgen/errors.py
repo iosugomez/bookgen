@@ -1,2 +1,2 @@
 class BookgenError(Exception):
-    """Error controlado del pipeline."""
+    """Controlled pipeline error."""

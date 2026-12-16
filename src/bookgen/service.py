@@ -86,9 +86,9 @@ def _source_files(source_type: str, path: Path) -> list[Path]:
         return list_images(path)
     if source_type == "pdf":
         if not path.is_file():
-            raise BookgenError(f"No existe el PDF: {path}")
+            raise BookgenError(f"PDF file does not exist: {path}")
         return [path]
-    raise BookgenError(f"Tipo de origen no soportado: {source_type!r}")
+    raise BookgenError(f"Unsupported source type: {source_type!r}")
 
 
 def _fingerprint(files: list[Path], source_type: str, options: GenerateOptions) -> str:
@@ -122,7 +122,7 @@ def _write_package_config(package: Path, options: GenerateOptions) -> None:
     structure_overrides: dict = {
         "mode": options.mode,
         "cast": cast,
-        "act_label": "Acto",
+        "act_label": "Act",
         "front_matter": "front.md",
         "corrections_file": "corrections.tsv",
     }
@@ -180,20 +180,20 @@ def _write_package_config(package: Path, options: GenerateOptions) -> None:
 
 def generate_book(options: GenerateOptions, progress=None) -> GenerateResult:
     if not options.title.strip():
-        raise BookgenError("El título es obligatorio.")
+        raise BookgenError("Title is required.")
     if options.cover and options.cover_source not in {"generated", "first_page"}:
         raise BookgenError(
-            f"Origen de portada no soportado: {options.cover_source!r}"
+            f"Unsupported cover source: {options.cover_source!r}"
         )
     source = Path(options.source_path).expanduser()
     if options.source_type == "images":
         if not source.exists():
-            raise BookgenError(f"No existe el directorio de imágenes: {source}")
+            raise BookgenError(f"Image directory does not exist: {source}")
     elif options.source_type == "pdf":
         if not source.is_file():
-            raise BookgenError(f"No existe el PDF: {source}")
+            raise BookgenError(f"PDF file does not exist: {source}")
     else:
-        raise BookgenError(f"Tipo de origen no soportado: {options.source_type!r}")
+        raise BookgenError(f"Unsupported source type: {options.source_type!r}")
 
     title = options.title.strip()
     book_id = slugify(title)
@@ -204,7 +204,7 @@ def generate_book(options: GenerateOptions, progress=None) -> GenerateResult:
         for target in (target_epub, target_md):
             if target.exists():
                 raise BookgenError(
-                    f"Ya existe {target}. Marca 'Sobrescribir si existe' o elige otra carpeta."
+                    f"File already exists: {target}. Check 'Overwrite if exists' or choose another folder."
                 )
 
     files = _source_files(options.source_type, source)
@@ -219,7 +219,7 @@ def generate_book(options: GenerateOptions, progress=None) -> GenerateResult:
         if package.exists():
             shutil.rmtree(package)
         package.mkdir(parents=True, exist_ok=True)
-        notify("Importando páginas...")
+        notify("Importing pages...")
         import_options = ImportOptions(
             title=title,
             author=options.author.strip(),
@@ -236,7 +236,7 @@ def generate_book(options: GenerateOptions, progress=None) -> GenerateResult:
         else:
             import_pdf(source, package, import_options)
     else:
-        notify("Reutilizando páginas y OCR en caché...")
+        notify("Reusing cached pages and OCR...")
 
     _write_package_config(package, options)
     config = load_config(package)
@@ -249,15 +249,15 @@ def generate_book(options: GenerateOptions, progress=None) -> GenerateResult:
 
     warnings = check_markdown(md_path) + check_epub(epub_path)
     if warnings:
-        notify(f"Revisión con {len(warnings)} aviso(s); revisa el registro.")
+        notify(f"Review found {len(warnings)} warning(s); check the log.")
     else:
-        notify("Revisión OK: notas y enlaces correctos.")
+        notify("Review OK: notes and links are valid.")
 
     output_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy2(epub_path, target_epub)
     shutil.copy2(md_path, target_md)
-    notify(f"EPUB guardado en: {target_epub}")
-    notify(f"Markdown guardado en: {target_md}")
+    notify(f"EPUB saved to: {target_epub}")
+    notify(f"Markdown saved to: {target_md}")
     return GenerateResult(
         epub_path=target_epub,
         markdown_path=target_md,

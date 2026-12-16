@@ -25,9 +25,9 @@ def _pdftoppm() -> str:
 
 def import_pdf(input_path: Path, out_dir: Path, options: ImportOptions) -> Path:
     if not input_path.is_file():
-        raise BookgenError(f"No existe el PDF: {input_path}")
+        raise BookgenError(f"PDF file does not exist: {input_path}")
     if options.dpi <= 0:
-        raise BookgenError("--dpi debe ser mayor que cero")
+        raise BookgenError("--dpi must be greater than zero")
 
     pages_dir = prepare_output(out_dir, options.force)
     with tempfile.TemporaryDirectory(prefix="bookgen-pdf-") as tmp:
@@ -47,16 +47,16 @@ def import_pdf(input_path: Path, out_dir: Path, options: ImportOptions) -> Path:
             subprocess.run(cmd, check=True, capture_output=True, text=True)
         except FileNotFoundError as exc:
             raise BookgenError(
-                "No se encontró pdftoppm. Instala poppler-utils o define PDFTOPPM."
+                "Could not find pdftoppm. Install poppler-utils or set PDFTOPPM."
             ) from exc
         except subprocess.CalledProcessError as exc:
-            raise BookgenError(f"pdftoppm falló: {exc.stderr.strip()}") from exc
+            raise BookgenError(f"pdftoppm failed: {exc.stderr.strip()}") from exc
 
         rendered = sorted(
             Path(tmp).glob("page-*.png"), key=lambda item: natural_key(item.name)
         )
         if not rendered:
-            raise BookgenError("pdftoppm no generó ninguna página")
+            raise BookgenError("pdftoppm generated no pages")
 
         pages: list[dict] = []
         for index, src in enumerate(rendered, start=1):
